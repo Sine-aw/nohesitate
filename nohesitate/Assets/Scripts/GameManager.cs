@@ -37,8 +37,15 @@ public class GameManager : MonoBehaviour
             playerHealth = playerObj.GetComponent<PlayerHealth>();
         }
 
-        if (bgmSlider != null) bgmSlider.value = AudioListener.volume;
-        if (vfxSlider != null) vfxSlider.value = 1.0f;
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.BindSliders(bgmSlider, vfxSlider);
+        }
+        else
+        {
+            if (bgmSlider != null) bgmSlider.value = AudioListener.volume;
+            if (vfxSlider != null) vfxSlider.value = 1.0f;
+        }
     }
 
     private void Update()
@@ -77,6 +84,11 @@ public class GameManager : MonoBehaviour
             isPaused = true;
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
+
+            if (AudioManager.Instance != null)
+            {
+                AudioManager.Instance.BindSliders(bgmSlider, vfxSlider);
+            }
         }
     }
 
@@ -104,6 +116,11 @@ public class GameManager : MonoBehaviour
 
     public void TriggerGameOver()
     {
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlayGameOverSFX();
+        }
+
         Time.timeScale = 0f;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
@@ -120,12 +137,26 @@ public class GameManager : MonoBehaviour
 
     public void OnBgmSliderChanged(float value)
     {
-        AudioListener.volume = value;
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.SetBGMVolume(value);
+        }
+        else
+        {
+            AudioListener.volume = value;
+        }
     }
 
     public void OnVfxSliderChanged(float value)
     {
-        Debug.Log("VFX 강도: " + value);
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.SetSFXVolume(value);
+        }
+        else
+        {
+            Debug.Log("VFX 강도: " + value);
+        }
     }
 
     public void OnClickRestart()

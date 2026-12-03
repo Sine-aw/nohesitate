@@ -194,6 +194,95 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 29954}
   m_CullTransparentMesh: 1
+--- !u!1001 &8348316
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 2644081257923384831, guid: fbfd182afb7ddc748ba18540ab5b46df, type: 3}
+      propertyPath: m_Name
+      value: AudioManager
+      objectReference: {fileID: 0}
+    - target: {fileID: 2852246890307861263, guid: fbfd182afb7ddc748ba18540ab5b46df, type: 3}
+      propertyPath: bgmSlider
+      value: 
+      objectReference: {fileID: 682084767}
+    - target: {fileID: 2852246890307861263, guid: fbfd182afb7ddc748ba18540ab5b46df, type: 3}
+      propertyPath: sfxSlider
+      value: 
+      objectReference: {fileID: 459988293}
+    - target: {fileID: 2852246890307861263, guid: fbfd182afb7ddc748ba18540ab5b46df, type: 3}
+      propertyPath: gameOverClip
+      value: 
+      objectReference: {fileID: 8300000, guid: cff2383b97f7d6c41857c31b0777260a, type: 3}
+    - target: {fileID: 2852246890307861263, guid: fbfd182afb7ddc748ba18540ab5b46df, type: 3}
+      propertyPath: sceneBgmList.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2852246890307861263, guid: fbfd182afb7ddc748ba18540ab5b46df, type: 3}
+      propertyPath: sceneBgmList.Array.data[0].loop
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2852246890307861263, guid: fbfd182afb7ddc748ba18540ab5b46df, type: 3}
+      propertyPath: sceneBgmList.Array.data[0].sceneName
+      value: Title
+      objectReference: {fileID: 0}
+    - target: {fileID: 2852246890307861263, guid: fbfd182afb7ddc748ba18540ab5b46df, type: 3}
+      propertyPath: sceneBgmList.Array.data[1].sceneName
+      value: Title
+      objectReference: {fileID: 0}
+    - target: {fileID: 8386392063382321030, guid: fbfd182afb7ddc748ba18540ab5b46df, type: 3}
+      propertyPath: stageBgmClip
+      value: 
+      objectReference: {fileID: 8300000, guid: 362d5e7b0e3705d44b7a0194a0d656db, type: 3}
+    - target: {fileID: 8916019236040759763, guid: fbfd182afb7ddc748ba18540ab5b46df, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.80028
+      objectReference: {fileID: 0}
+    - target: {fileID: 8916019236040759763, guid: fbfd182afb7ddc748ba18540ab5b46df, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8916019236040759763, guid: fbfd182afb7ddc748ba18540ab5b46df, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 6.9449
+      objectReference: {fileID: 0}
+    - target: {fileID: 8916019236040759763, guid: fbfd182afb7ddc748ba18540ab5b46df, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8916019236040759763, guid: fbfd182afb7ddc748ba18540ab5b46df, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8916019236040759763, guid: fbfd182afb7ddc748ba18540ab5b46df, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8916019236040759763, guid: fbfd182afb7ddc748ba18540ab5b46df, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8916019236040759763, guid: fbfd182afb7ddc748ba18540ab5b46df, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8916019236040759763, guid: fbfd182afb7ddc748ba18540ab5b46df, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8916019236040759763, guid: fbfd182afb7ddc748ba18540ab5b46df, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: fbfd182afb7ddc748ba18540ab5b46df, type: 3}
 --- !u!1 &11189547
 GameObject:
   m_ObjectHideFlags: 0
@@ -2020,3 +2109,4 @@ SceneRoots:
   - {fileID: 626579737}
   - {fileID: 2112453219}
   - {fileID: 842420580}
+  - {fileID: 8348316}

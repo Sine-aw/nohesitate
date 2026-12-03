@@ -9,13 +9,27 @@ public class Boss : MonoBehaviour
     [SerializeField] private float maxHealth = 100f;
     [SerializeField] private float currentHealth;
 
-    [Header("타겟 플레이어")]
+    [Header("타겟 플레이어 및 조준 높이")]
     [SerializeField] private Transform playerTransform;
+    [SerializeField] private float playerAimHeight = 0.5f;
+
+    [Header("타격음 설정 (비워두면 AudioManager 기본 타격음 사용)")]
+    [SerializeField] private AudioClip hitSoundClip;
+
+    [Header("보스 스킬 효과음 (각 스킬별 AudioClip 연결)")]
+    [SerializeField] private AudioClip orbSfxClip;
+    [SerializeField] private AudioClip giantOrbSfxClip;
+    [SerializeField] private AudioClip minionSfxClip;
+    [SerializeField] private AudioClip laserSfxClip;
+    [SerializeField] private AudioClip teleportSfxClip;
+    [SerializeField] private AudioClip phase2SfxClip;
+    [SerializeField] private AudioClip dieSfxClip;
 
     [Header("스킬 프리팹 (1페이즈 / 공용)")]
     [SerializeField] private GameObject minionPrefab;
     [SerializeField] private GameObject orbPrefab;
     [SerializeField] private Transform spawnPoint;
+    [SerializeField] private float extraSpawnHeight = 2.5f;
 
     [Header("스킬 프리팹 (2페이즈 전용)")]
     [SerializeField] private GameObject laserWarningPrefab;
@@ -134,14 +148,51 @@ public class Boss : MonoBehaviour
         }
     }
 
+    private void FacePlayer()
+    {
+        if (playerTransform == null) return;
+
+        Vector3 lookTarget = new Vector3(playerTransform.position.x, transform.position.y, playerTransform.position.z);
+        Vector3 direction = lookTarget - transform.position;
+        direction.y = 0f;
+
+        if (direction.sqrMagnitude > 0.0001f)
+        {
+            transform.rotation = Quaternion.LookRotation(-direction);
+        }
+    }
+
+    private void PlaySkillSound(AudioClip clip)
+    {
+        if (clip == null || AudioManager.Instance == null) return;
+        AudioManager.Instance.PlaySFX(clip);
+    }
+
+    private Vector3 GetSpawnPosition(float fallbackUpOffset)
+    {
+        if (spawnPoint != null)
+        {
+            return spawnPoint.position;
+        }
+        return transform.position + Vector3.up * fallbackUpOffset;
+    }
+
+    private Vector3 GetPlayerAimPoint()
+    {
+        return playerTransform.position + Vector3.up * playerAimHeight;
+    }
+
     private void CastOrbSkill()
     {
         if (orbPrefab == null || isDead) return;
         CheckPlayer();
         if (playerTransform == null) return;
 
-        Vector3 spawnPos = spawnPoint != null ? spawnPoint.position : transform.position + Vector3.up * 0.5f;
-        Vector3 targetPos = new Vector3(playerTransform.position.x, spawnPos.y, playerTransform.position.z);
+        FacePlayer();
+        PlaySkillSound(orbSfxClip);
+
+        Vector3 spawnPos = GetSpawnPosition(extraSpawnHeight);
+        Vector3 targetPos = GetPlayerAimPoint();
         Vector3 dir = (targetPos - spawnPos).normalized;
         if (dir == Vector3.zero) dir = transform.forward;
 
@@ -165,12 +216,16 @@ public class Boss : MonoBehaviour
         CheckPlayer();
         if (playerTransform == null) return;
 
-        Vector3 spawnPos = spawnPoint != null ? spawnPoint.position : transform.position + Vector3.up * 1.5f;
+        FacePlayer();
+        PlaySkillSound(giantOrbSfxClip);
+
+        Vector3 spawnPos = GetSpawnPosition(extraSpawnHeight + 1f);
+        Vector3 targetPos = GetPlayerAimPoint();
 
         GameObject giantOrb = Instantiate(giantOrbPrefab, spawnPos, Quaternion.identity);
         if (giantOrb.TryGetComponent<LichOrb>(out var orb))
         {
-            orb.InitParabolaToTarget(playerTransform.position, phase2DamageBonus + 15f);
+            orb.InitParabolaToTarget(targetPos, phase2DamageBonus + 15f);
         }
     }
 
@@ -180,7 +235,10 @@ public class Boss : MonoBehaviour
         CheckPlayer();
         if (playerTransform == null) return;
 
-        Vector3 spawnPos = spawnPoint != null ? spawnPoint.position : transform.position;
+        FacePlayer();
+        PlaySkillSound(minionSfxClip);
+
+        Vector3 spawnPos = GetSpawnPosition(0f);
         activeMinionsExist = true;
 
         for (int i = 0; i < 3; i++)
@@ -219,12 +277,15 @@ public class Boss : MonoBehaviour
         CheckPlayer();
         if (playerTransform == null) return;
 
-        Vector3 spawnPos = spawnPoint != null ? spawnPoint.position : transform.position;
-        Vector3 targetPos = new Vector3(playerTransform.position.x, spawnPos.y, playerTransform.position.z);
+        FacePlayer();
+        PlaySkillSound(laserSfxClip);
+
+        Vector3 spawnPos = GetSpawnPosition(extraSpawnHeight);
+        Vector3 targetPos = GetPlayerAimPoint();
         Vector3 dir = (targetPos - spawnPos).normalized;
         if (dir == Vector3.zero) dir = transform.forward;
 
-        float laserHalfLength = 7.5f;
+        float laserHalfLength = 75f;
         Vector3 adjustedSpawnPos = spawnPos + (dir * laserHalfLength);
 
         GameObject warningObj = Instantiate(laserWarningPrefab, adjustedSpawnPos, Quaternion.LookRotation(dir));
@@ -239,6 +300,9 @@ public class Boss : MonoBehaviour
         if (isDead) yield break;
         CheckPlayer();
         if (playerTransform == null) yield break;
+
+        FacePlayer();
+        PlaySkillSound(teleportSfxClip);
 
         Vector3 originPos = playerTransform.position;
         Vector3 randomOffset = new Vector3(Random.Range(-2f, 2f), 0f, Random.Range(-2f, 2f));
@@ -266,6 +330,7 @@ public class Boss : MonoBehaviour
         }
 
         transform.position = safePos;
+        FacePlayer();
 
         float meleeDamage = 25f + phase2DamageBonus;
         if (Vector3.Distance(transform.position, playerTransform.position) <= 3.5f)
@@ -308,6 +373,8 @@ public class Boss : MonoBehaviour
     {
         if (isDead) return;
 
+        PlayHitSound();
+
         float finalDamage = amount * damageMultiplier;
         currentHealth -= finalDamage;
         currentHealth = Mathf.Clamp(currentHealth, 0, maxHealth);
@@ -325,12 +392,28 @@ public class Boss : MonoBehaviour
         }
     }
 
+    private void PlayHitSound()
+    {
+        if (AudioManager.Instance == null) return;
+
+        if (hitSoundClip != null)
+        {
+            AudioManager.Instance.PlaySFX(hitSoundClip);
+        }
+        else
+        {
+            AudioManager.Instance.PlayBossHitSFX();
+        }
+    }
+
     private void EnterPhase2()
     {
         isPhase2 = true;
         Debug.Log("2페이즈 진입");
 
-        Vector3 spawnPos = spawnPoint != null ? spawnPoint.position : transform.position;
+        PlaySkillSound(phase2SfxClip);
+
+        Vector3 spawnPos = GetSpawnPosition(0f);
 
         if (phase2EnterEffect != null)
         {
@@ -381,6 +464,7 @@ public class Boss : MonoBehaviour
         if (isDead) return;
         isDead = true;
 
+        PlaySkillSound(dieSfxClip);
         StopAllCoroutines();
 
         if (endingTrigger == null)
