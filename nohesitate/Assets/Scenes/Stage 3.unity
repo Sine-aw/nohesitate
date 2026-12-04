@@ -143058,7 +143058,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cd0af1dbf51a7804ba3e4a395b2ec07e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Boss
-  maxHealth: 100
+  maxHealth: 300
   currentHealth: 0
   playerTransform: {fileID: 1948675968}
   playerAimHeight: 0.5
