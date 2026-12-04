@@ -621234,6 +621234,14 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 3668726186130966084, guid: 68ad8265cac00f84fa3778d8ff70b2b1, type: 3}
+      propertyPath: bgmSlider
+      value: 
+      objectReference: {fileID: 1516170675}
+    - target: {fileID: 3668726186130966084, guid: 68ad8265cac00f84fa3778d8ff70b2b1, type: 3}
+      propertyPath: vfxSlider
+      value: 
+      objectReference: {fileID: 702722021}
+    - target: {fileID: 3668726186130966084, guid: 68ad8265cac00f84fa3778d8ff70b2b1, type: 3}
       propertyPath: gameOverPanel
       value: 
       objectReference: {fileID: 2089458635}
