@@ -207,6 +207,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: AudioManager
       objectReference: {fileID: 0}
+    - target: {fileID: 8386392063382321030, guid: fbfd182afb7ddc748ba18540ab5b46df, type: 3}
+      propertyPath: stageBgmClip
+      value: 
+      objectReference: {fileID: 8300000, guid: d6027c62e846c604496f7483accd5391, type: 3}
     - target: {fileID: 8916019236040759763, guid: fbfd182afb7ddc748ba18540ab5b46df, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0.80028
