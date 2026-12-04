@@ -40,21 +40,49 @@ public class AudioManager : MonoBehaviour
 
     private void Awake()
     {
-        Instance = this;
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
 
+        Instance = this;
         EnsureAudioSources();
         LoadVolumes();
         ApplyVolumes();
     }
 
+    private void OnEnable()
+    {
+        if (Instance == null)
+        {
+            Instance = this;
+        }
+        EnsureAudioSources();
+        LoadVolumes();
+        ApplyVolumes();
+        BindSliders(bgmSlider, sfxSlider);
+    }
+
     private void Start()
     {
+        EnsureAudioSources();
+        LoadVolumes();
+        ApplyVolumes();
         BindSliders(bgmSlider, sfxSlider);
 
         string currentScene = SceneManager.GetActiveScene().name;
         if (!TryPlaySceneBgmFromList(currentScene) && defaultBgmClip != null)
         {
             PlayBGM(defaultBgmClip, true, forceRestart: true);
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+        {
+            Instance = null;
         }
     }
 
@@ -81,21 +109,39 @@ public class AudioManager : MonoBehaviour
     {
         if (bgmSource == null)
         {
-            GameObject bgmObj = new GameObject("BGM_Source");
-            bgmObj.transform.SetParent(transform);
-            bgmSource = bgmObj.AddComponent<AudioSource>();
-            bgmSource.loop = true;
-            bgmSource.playOnAwake = false;
+            Transform existingBgm = transform.Find("BGM_Source");
+            if (existingBgm != null && existingBgm.TryGetComponent<AudioSource>(out var foundBgm))
+            {
+                bgmSource = foundBgm;
+            }
+            else
+            {
+                GameObject bgmObj = new GameObject("BGM_Source");
+                bgmObj.transform.SetParent(transform);
+                bgmSource = bgmObj.AddComponent<AudioSource>();
+            }
         }
+        bgmSource.loop = true;
+        bgmSource.playOnAwake = false;
+        bgmSource.spatialBlend = 0f;
 
         if (sfxSource == null)
         {
-            GameObject sfxObj = new GameObject("SFX_Source");
-            sfxObj.transform.SetParent(transform);
-            sfxSource = sfxObj.AddComponent<AudioSource>();
-            sfxSource.loop = false;
-            sfxSource.playOnAwake = false;
+            Transform existingSfx = transform.Find("SFX_Source");
+            if (existingSfx != null && existingSfx.TryGetComponent<AudioSource>(out var foundSfx))
+            {
+                sfxSource = foundSfx;
+            }
+            else
+            {
+                GameObject sfxObj = new GameObject("SFX_Source");
+                sfxObj.transform.SetParent(transform);
+                sfxSource = sfxObj.AddComponent<AudioSource>();
+            }
         }
+        sfxSource.loop = false;
+        sfxSource.playOnAwake = false;
+        sfxSource.spatialBlend = 0f;
     }
 
     private void LoadVolumes()
@@ -133,12 +179,16 @@ public class AudioManager : MonoBehaviour
 
         if (bgmSlider != null)
         {
+            bgmSlider.minValue = 0f;
+            bgmSlider.maxValue = 1f;
             bgmSlider.SetValueWithoutNotify(bgmVolume);
             bgmSlider.onValueChanged.AddListener(SetBGMVolume);
         }
 
         if (sfxSlider != null)
         {
+            sfxSlider.minValue = 0f;
+            sfxSlider.maxValue = 1f;
             sfxSlider.SetValueWithoutNotify(sfxVolume);
             sfxSlider.onValueChanged.AddListener(SetSFXVolume);
         }
@@ -168,6 +218,7 @@ public class AudioManager : MonoBehaviour
 
     public void PlayBGM(AudioClip clip, bool loop = true, bool forceRestart = false)
     {
+        EnsureAudioSources();
         if (bgmSource == null || clip == null) return;
 
         bgmSource.Stop();
@@ -179,7 +230,9 @@ public class AudioManager : MonoBehaviour
 
     public void PlaySFX(AudioClip clip, float volumeScale = 1f)
     {
+        EnsureAudioSources();
         if (sfxSource == null || clip == null) return;
+        sfxSource.volume = sfxVolume;
         sfxSource.PlayOneShot(clip, Mathf.Clamp01(volumeScale));
     }
 
